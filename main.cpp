@@ -19,6 +19,18 @@ static CVehicle *car = nullptr;
 static tHandlingData *hand = nullptr;
 static float oldTraction, oldLoss, oldBias, oldSteer, oldComZ;
 
+// Rem tangan asli dibaca lewat hook, lalu disembunyikan dari game
+static bool holding = false;
+
+DECL_HOOK(i16, PadHandBrake, CPad *self) {
+    i16 value = PadHandBrake(self);
+    if (self != CPad::GetPad(0))
+        return value;
+    CVehicle *veh = FindPlayerVehicle(-1, false);
+    holding = value && veh && veh->IsAutomobile();
+    return holding ? 0 : value; // 0 = mobil tidak ngerem
+}
+
 static void Restore(CVehicle *current) {
     if (!hand)
         return;
@@ -36,7 +48,11 @@ static void Restore(CVehicle *current) {
 static void Process() {
     CVehicle *veh = FindPlayerVehicle(-1, false);
     CPad *pad = CPad::GetPad(0);
-    bool drift = veh && veh->IsAutomobile() && pad && veh->m_pHandlingData && pad->GetHandBrake();
+    if (pad)
+        pad->GetHandBrake(); // perbarui status tombol
+    else
+        holding = false;
+    bool drift = holding && veh && veh->IsAutomobile() && veh->m_pHandlingData;
 
     if (hand && (!drift || veh != car))
         Restore(veh);
@@ -60,5 +76,7 @@ static void Process() {
 
 ON_MOD_LOAD() {
     logger->SetTag("DriftRemTangan");
+    void *game = aml->GetLibHandle("libGTASA.so");
+    HOOKSYM(PadHandBrake, game, "_ZN4CPad12GetHandBrakeEv");
     Events::gameProcessEvent += Process;
 }
