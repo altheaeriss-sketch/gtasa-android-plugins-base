@@ -9,11 +9,16 @@
 MYMOD(althea.driftrem, DriftRemTangan, 1.0, Althea)
 
 // Angka drift dari handling.cfg (baris SULTAN/ELEGY)
-constexpr float DRIFT_TRACTION = 0.49f;
-constexpr float DRIFT_LOSS     = 0.75f;
-constexpr float DRIFT_BIAS     = 0.64f;
+constexpr float DRIFT_TRACTION = 0.50f;
+constexpr float DRIFT_LOSS     = 0.62f;
+constexpr float DRIFT_BIAS     = 0.72f;
 constexpr float DRIFT_STEER    = 65.0f;
 constexpr float DRIFT_COM_Z    = -0.9f;
+
+// Dorongan putar biar langsung ngebuang belakang
+constexpr float KICK_MIN_SPEED = 0.15f;  // kira-kira 27 km/jam
+constexpr float KICK_POWER     = 0.004f; // makin besar makin cepat muter
+constexpr float KICK_MAX_TURN  = 0.035f; // batas putaran biar nggak gasing
 
 static CVehicle *car = nullptr;
 static tHandlingData *hand = nullptr;
@@ -71,6 +76,14 @@ static void Process() {
         hand->m_fTractionBias = DRIFT_BIAS;
         hand->m_fSteeringLock = DRIFT_STEER;
         car->m_vecCentreOfMass.z = DRIFT_COM_Z;
+    }
+
+    if (drift) {
+        float x = veh->m_vecMoveSpeed.x, y = veh->m_vecMoveSpeed.y;
+        float steer = veh->m_fSteerAngle;
+        float dir = steer > 0.05f ? 1.0f : (steer < -0.05f ? -1.0f : 0.0f);
+        if (x * x + y * y > KICK_MIN_SPEED * KICK_MIN_SPEED && veh->m_vecTurnSpeed.z * dir < KICK_MAX_TURN)
+            veh->m_vecTurnSpeed.z += KICK_POWER * dir;
     }
 }
 
