@@ -9,16 +9,16 @@
 MYMOD(althea.driftrem, DriftRemTangan, 1.0, Althea)
 
 // Angka drift dari handling.cfg (baris SULTAN/ELEGY)
-constexpr float DRIFT_TRACTION = 0.50f;
-constexpr float DRIFT_LOSS     = 0.62f;
-constexpr float DRIFT_BIAS     = 0.72f;
-constexpr float DRIFT_STEER    = 65.0f;
+constexpr float DRIFT_TRACTION = 0.56f;
+constexpr float DRIFT_LOSS     = 0.70f;
+constexpr float DRIFT_BIAS     = 0.66f;
+constexpr float DRIFT_STEER    = 52.0f;
 constexpr float DRIFT_COM_Z    = -0.9f;
 
 // Dorongan putar biar langsung ngebuang belakang
 constexpr float KICK_MIN_SPEED = 0.15f;  // kira-kira 27 km/jam
-constexpr float KICK_POWER     = 0.004f; // makin besar makin cepat muter
-constexpr float KICK_MAX_TURN  = 0.035f; // batas putaran biar nggak gasing
+constexpr float KICK_POWER     = 0.0018f; // makin besar makin cepat muter
+constexpr float KICK_MAX_TURN  = 0.024f; // batas putaran biar nggak gasing
 
 static CVehicle *car = nullptr;
 static tHandlingData *hand = nullptr;
